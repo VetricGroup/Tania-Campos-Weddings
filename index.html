@@ -403,6 +403,173 @@
         }
         .footer-social a:hover { color: rgba(255,255,255,0.7); }
         .footer-social svg { width: 18px; height: 18px; display: block; }
+
+        /* --- SPLIT SCROLL STORIES --- */
+        #split-stories-root { position: relative; }
+
+        .split-page {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .split-page.is-active { pointer-events: auto; z-index: 2; }
+
+        /* Left half */
+        .split-left {
+            position: absolute;
+            top: 0; left: 0;
+            width: 50%; height: 100%;
+            transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+            overflow: hidden;
+        }
+        /* Right half */
+        .split-right {
+            position: absolute;
+            top: 0; left: 50%;
+            width: 50%; height: 100%;
+            transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+            overflow: hidden;
+        }
+
+        /* INACTIVE: halves are off-screen */
+        .split-page .split-left  { transform: translateY(100%); }
+        .split-page .split-right { transform: translateY(-100%); }
+
+        /* ACTIVE: both halves slide in */
+        .split-page.is-active .split-left  { transform: translateY(0); }
+        .split-page.is-active .split-right { transform: translateY(0); }
+
+        /* BG image fill */
+        .split-bg {
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .split-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+        }
+
+        /* Solid dark half (no image) */
+        .split-solid {
+            width: 100%; height: 100%;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+        }
+
+        /* Content inside halves */
+        .split-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 380px;
+        }
+        .split-content .sc-num {
+            display: block;
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .split-content .sc-title {
+            font-size: clamp(28px, 3.5vw, 52px);
+            font-weight: 300;
+            color: rgba(255,255,255,0.92);
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 14px;
+        }
+        .split-content .sc-role {
+            font-size: 12px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+        }
+        .split-content .sc-line {
+            width: 40px;
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+            margin: 24px auto 0;
+        }
+
+        /* Dot nav */
+        #split-dots .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+        }
+        #split-dots .dot.active {
+            background: rgba(255,255,255,0.85);
+            transform: scale(1.4);
+        }
+
+        /* Counter */
+        #split-counter {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            color: rgba(255,255,255,0.25);
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        /* Scroll hint arrow */
+        #split-hint-down {
+            position: absolute;
+            bottom: 28px;
+            right: 50%;
+            transform: translateX(50%);
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: rgba(255,255,255,0.2);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        #split-hint-down svg {
+            width: 18px; height: 18px;
+            animation: bounceDown 2s ease-in-out infinite;
+        }
+        @keyframes bounceDown {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(5px); }
+        }
+
+        @media (max-width: 640px) {
+            .split-left, .split-right {
+                width: 100%;
+                left: 0;
+                height: 50%;
+            }
+            .split-right { top: 50%; left: 0; }
+            .split-page .split-left  { transform: translateX(-100%); }
+            .split-page .split-right { transform: translateX(100%); }
+            .split-page.is-active .split-left,
+            .split-page.is-active .split-right { transform: translateX(0); }
+        }
+
     </style>
 </head>
 <body class="antialiased">
@@ -454,24 +621,34 @@
     </div>
 
 
-    <section id="scroll-wall-root" class="relative w-full bg-[#030303] text-white overflow-hidden">
-        
-        <div id="scroll-hint" class="pointer-events-none absolute left-1/2 top-[10vh] grid -translate-x-1/2 content-start justify-items-center gap-6 text-center z-30">
-            <span class="relative max-w-[15ch] text-xs uppercase tracking-[0.2em] leading-tight text-white/40 after:absolute after:left-1/2 after:top-full after:h-16 after:w-px after:bg-gradient-to-b after:from-transparent after:to-white/40 after:content-[''] after:mt-4">
-                Scroll para explorar historias
-            </span>
-        </div>
+    <!-- ══════════════════════════════════ SPLIT SCROLL STORIES ═══ -->
+    <section id="scroll-wall-root" class="relative w-full bg-[#030303] text-white">
 
-        <div class="pointer-events-none sticky top-1/2 z-20 -translate-y-1/2 text-center text-white mix-blend-exclusion">
-            <h2 class="text-5xl font-extralight tracking-tighter sm:text-7xl md:text-8xl lg:text-9xl uppercase font-serif">
+        <!-- Intro de sección -->
+        <div class="flex flex-col items-center justify-center py-32 px-6 text-center">
+            <span class="text-xs uppercase tracking-[0.25em] text-white/25 mb-6">Portafolio</span>
+            <h2 class="text-5xl sm:text-7xl md:text-8xl font-extralight tracking-tighter uppercase">
                 Historias
             </h2>
-            <p class="mt-2 text-xs uppercase tracking-[0.4em] text-white/70 sm:text-sm font-light">
+            <p class="mt-4 text-xs uppercase tracking-[0.4em] text-white/30 font-light">
                 Fotografía de Amor Real
             </p>
+            <div class="mt-10 flex flex-col items-center gap-2 text-white/20">
+                <span class="text-[11px] tracking-widest uppercase">Scroll</span>
+                <div class="w-px h-12 bg-gradient-to-b from-white/20 to-transparent"></div>
+            </div>
         </div>
 
-        <div id="portrait-grid-container" class="relative z-0 mb-[50vh] mt-[40vh] px-4 md:px-12"></div>
+        <!-- Split-screen stories: fullscreen, scroll-jacked -->
+        <div id="split-stories-root" class="relative w-full overflow-hidden bg-black" style="height:100vh;">
+            <!-- Dot nav -->
+            <div id="split-dots" class="absolute right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-3"></div>
+            <!-- Pages rendered by JS -->
+        </div>
+
+        <!-- Spacer para que el usuario pueda seguir haciendo scroll después -->
+        <div style="height:1px;"></div>
+
     </section>
 
 
@@ -479,7 +656,7 @@
     <section id="sobre" class="sobre-section">
         <div class="sobre-inner">
             <div class="sobre-img-wrap">
-                <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?w=800&auto=format&fit=crop&q=80"
+                <img src="images/Tania.images.png"
                      alt="Tania Campos, fotógrafa de bodas">
             </div>
             <div>
@@ -615,131 +792,131 @@
             shapesContainer.appendChild(shapeDiv);
         });
 
-        // 4. Datos del Portafolio de Bodas (Sección Scroll)
-        const weddingPhotos = [
-            { name: "Sofía & Alejandro", role: "Hacienda del Conde", src: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80" },
-            { name: "Detalles Editoriales", role: "Wedding Dress", src: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800&auto=format&fit=crop&q=80" },
-            { name: "Valeria & Mateo", role: "Sesión Atardecer", src: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&auto=format&fit=crop&q=80" },
-            { name: "La Recepción", role: "Banquetes de Lujo", src: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&auto=format&fit=crop&q=80" },
-            { name: "Elena & David", role: "Boda de Destino", src: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&auto=format&fit=crop&q=80" },
-            { name: "Momentos Íntimos", role: "Anillos", src: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=800&auto=format&fit=crop&q=80" },
-            { name: "Camila & Lucas", role: "Celebración", src: "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=800&auto=format&fit=crop&q=80" },
-            { name: "Primer Baile", role: "Luz de Velas", src: "https://images.unsplash.com/photo-1519225495810-7512c696505a?w=800&auto=format&fit=crop&q=80" }
+        // 4. Split-screen scroll stories
+        const splitStories = [
+            { name: "Sofía & Alejandro",    role: "Hacienda del Conde",  img: "https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&auto=format&fit=crop&q=80", imgSide: "left"  },
+            { name: "Valeria & Mateo",      role: "Sesión Atardecer",    img: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1400&auto=format&fit=crop&q=80", imgSide: "right" },
+            { name: "Elena & David",        role: "Boda de Destino",     img: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=1400&auto=format&fit=crop&q=80", imgSide: "left"  },
+            { name: "Detalles Editoriales", role: "Wedding Dress",       img: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=1400&auto=format&fit=crop&q=80", imgSide: "right" },
+            { name: "Camila & Lucas",       role: "Celebración",         img: "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=1400&auto=format&fit=crop&q=80", imgSide: "left"  },
+            { name: "Primer Baile",         role: "Luz de Velas",        img: "https://images.unsplash.com/photo-1519225495810-7512c696505a?w=1400&auto=format&fit=crop&q=80", imgSide: "right" }
         ];
 
-        // 5. Lógica del Layout Asimétrico Responsivo (Calculador de Columnas)
-        function getColumns() {
-            if (window.innerWidth >= 1024) return 4;
-            if (window.innerWidth >= 640) return 3;
-            return 2;
-        }
+        // 5. Build split-screen UI
+        (function buildSplitStories() {
+            const root    = document.getElementById('split-stories-root');
+            const dotsNav = document.getElementById('split-dots');
+            let current   = 0;
+            let animating = false;
+            const ANIM_MS = 1050;
 
-        function buildLayout(count, cols) {
-            const rows = [];
-            let i = 0, r = 0;
-            while (i < count) {
-                const row = new Array(cols).fill(-1);
-                const a = (r * 2 + (r % 2)) % cols;
-                row[a] = i++;
-                if (r % 3 === 0 && i < count) {
-                    let b = (a + 2) % cols;
-                    if (b === a) b = (a + 1) % cols;
-                    row[b] = i++;
+            // Build pages
+            splitStories.forEach((story, i) => {
+                const page = document.createElement('div');
+                page.className = 'split-page' + (i === 0 ? ' is-active' : '');
+                page.dataset.idx = i;
+
+                const imgHalf = `
+                    <div class="split-bg" style="background-image:url('${story.img}')">
+                        <div class="split-content">
+                            <span class="sc-num">0${i + 1}</span>
+                            <p class="sc-title">${story.name}</p>
+                            <p class="sc-role">${story.role}</p>
+                            <div class="sc-line"></div>
+                        </div>
+                    </div>`;
+
+                const textHalf = `
+                    <div class="split-solid">
+                        <div class="split-content">
+                            <span class="sc-num">0${i + 1}</span>
+                            <p class="sc-title">${story.name}</p>
+                            <p class="sc-role">${story.role}</p>
+                            <div class="sc-line"></div>
+                        </div>
+                    </div>`;
+
+                if (story.imgSide === 'left') {
+                    page.innerHTML = `<div class="split-left">${imgHalf}</div><div class="split-right">${textHalf}</div>`;
+                } else {
+                    page.innerHTML = `<div class="split-left">${textHalf}</div><div class="split-right">${imgHalf}</div>`;
                 }
-                rows.push(row);
-                r++;
-            }
-            return rows;
-        }
 
-        function renderGrid() {
-            const gridContainer = document.getElementById('portrait-grid-container');
-            gridContainer.innerHTML = ""; // Limpiar grilla previa
-            
-            const cols = getColumns();
-            const layout = buildLayout(weddingPhotos.length, cols);
+                root.appendChild(page);
 
-            layout.forEach((row, ri) => {
-                const rowDiv = document.createElement('div');
-                rowDiv.className = "flex w-full gap-4 md:gap-8 my-8 md:my-16";
+                // Dot
+                const dot = document.createElement('div');
+                dot.className = 'dot' + (i === 0 ? ' active' : '');
+                dot.title = story.name;
+                dot.addEventListener('click', () => goTo(i));
+                dotsNav.appendChild(dot);
+            });
 
-                row.forEach((idx, ci) => {
-                    const cellDiv = document.createElement('div');
-                    cellDiv.className = "aspect-[3/4] flex-1";
+            // Counter
+            const counter = document.createElement('div');
+            counter.id = 'split-counter';
+            root.appendChild(counter);
 
-                    if (idx !== -1) {
-                        const s = weddingPhotos[idx];
-                        const origin = ci < cols / 2 ? "right bottom" : "left bottom";
+            // Hint arrow
+            const hint = document.createElement('div');
+            hint.id = 'split-hint-down';
+            hint.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>`;
+            root.appendChild(hint);
 
-                        cellDiv.innerHTML = `
-                            <div class="spw-item relative h-full w-full rounded-sm overflow-hidden shadow-2xl" 
-                                 style="transform-origin: ${origin}; transform: scale(0);">
-                                <img src="${s.src}" alt="${s.name}" loading="lazy" 
-                                     class="h-full w-full object-cover grayscale contrast-[1.1] brightness-90 transition-all duration-700 ease-in-out hover:scale-105 hover:grayscale-0 hover:brightness-100" />
-                                <div class="absolute -bottom-2 left-0 flex w-full translate-y-full justify-between gap-2 text-[10px] tracking-wider uppercase text-slate-400 sm:text-xs pt-1 font-light">
-                                    <span class="truncate font-medium text-slate-300">${s.name}</span>
-                                    <span class="shrink-0 text-slate-500">(${s.role})</span>
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        cellDiv.className += " opacity-0 pointer-events-none";
-                    }
-                    rowDiv.appendChild(cellDiv);
+            function updateUI() {
+                const total = splitStories.length;
+                counter.textContent = '0' + (current + 1) + ' / 0' + total;
+                hint.style.opacity = current === total - 1 ? '0' : '1';
+                document.querySelectorAll('#split-dots .dot').forEach((d, i) => {
+                    d.classList.toggle('active', i === current);
                 });
-                gridContainer.appendChild(rowDiv);
-            });
-
-            // Re-inicializar animaciones de GSAP para los nuevos elementos creados
-            initScrollAnimations();
-        }
-
-        // 6. Animaciones de GSAP ScrollTrigger
-        function initScrollAnimations() {
-            // Eliminar triggers anteriores si existen (para el resize)
-            ScrollTrigger.getAll().forEach(t => t.kill());
-
-            // Si el usuario tiene desactivadas las animaciones por sistema
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                gsap.set(".spw-item", { scale: 1 });
-                return;
             }
 
-            // Desvanecer el indicador de scroll del wall
-            gsap.to("#scroll-hint", {
-                autoAlpha: 0,
-                ease: "none",
-                scrollTrigger: {
-                    trigger: "#scroll-wall-root",
-                    start: "top top",
-                    end: "+=30%",
-                    scrub: true,
-                },
+            function goTo(next) {
+                if (animating || next === current || next < 0 || next >= splitStories.length) return;
+                animating = true;
+
+                const pages = document.querySelectorAll('.split-page');
+                pages[current].classList.remove('is-active');
+                pages[next].classList.add('is-active');
+                current = next;
+                updateUI();
+
+                setTimeout(() => { animating = false; }, ANIM_MS);
+            }
+
+            updateUI();
+
+            // Wheel hijack — only active while root is in view
+            let inView = false;
+            const rootObserver = new IntersectionObserver(entries => {
+                inView = entries[0].isIntersecting && entries[0].intersectionRatio > 0.7;
+            }, { threshold: [0.7] });
+            rootObserver.observe(root);
+
+            root.addEventListener('wheel', (e) => {
+                if (!inView) return;
+                e.preventDefault();
+                e.deltaY > 0 ? goTo(current + 1) : goTo(current - 1);
+            }, { passive: false });
+
+            // Keyboard
+            document.addEventListener('keydown', (e) => {
+                if (!inView) return;
+                if (e.key === 'ArrowDown') goTo(current + 1);
+                if (e.key === 'ArrowUp')   goTo(current - 1);
             });
 
-            // Animación de escala (Entra en 0 -> Crece al centro -> Vuelve a 0 al salir)
-            const items = gsap.utils.toArray(".spw-item");
-            items.forEach((el) => {
-                gsap.timeline({
-                    scrollTrigger: {
-                        trigger: el,
-                        start: "top bottom",
-                        end: "bottom top",
-                        scrub: true,
-                    },
-                })
-                .fromTo(el, { scale: 0 }, { scale: 1, ease: "power2.out", duration: 0.5 })
-                .to(el, { scale: 0, ease: "power2.in", duration: 0.5 });
-            });
-        }
+            // Touch swipe
+            let touchStartY = 0;
+            root.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+            root.addEventListener('touchend', e => {
+                if (!inView) return;
+                const dy = touchStartY - e.changedTouches[0].clientY;
+                if (Math.abs(dy) > 40) dy > 0 ? goTo(current + 1) : goTo(current - 1);
+            }, { passive: true });
 
-        // Ejecución inicial y listener para cambios de tamaño de pantalla
-        renderGrid();
-        window.addEventListener('resize', () => {
-            // Debounce simple para evitar re-rendidos excesivos en el resize
-            clearTimeout(window.resizeTimer);
-            window.resizeTimer = setTimeout(renderGrid, 250);
-        });
+        })();
 
         // 7. Navbar scroll effect
         const navbar = document.getElementById('navbar');
